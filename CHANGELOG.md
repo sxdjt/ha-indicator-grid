@@ -7,6 +7,10 @@ and this project uses [CalVer](https://calver.org/) (`YYYY.M.D`) versioning (Sem
 
 ## [Unreleased]
 
+## [2026.11.28] - 2026-11-28
+
+Stable release of the 2026.11.26-beta.1 pre-release (details in its entry below). The README option tables now list required options first, then the rest A-Z.
+
 ### Fixed
 - The installed card file no longer points to a source map that HACS does not install, which showed a 404 in the browser developer tools.
 
