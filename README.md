@@ -59,7 +59,8 @@ entities:
 | `entities` | list | **required** | List of entity configurations |
 | `cell_gap` | string/number | `5` | Gap between cells (e.g., `5` or `"5px"`) - numbers auto-convert to px |
 | `cell_height` | string/number | `100` | Height of each cell (e.g., `100` or `"100px"`) - numbers auto-convert to px |
-| `cell_width` | string/number | auto (100%) | Width of each cell (e.g., `100`, `"100px"`, `"25%"`, blank for auto) |
+| `cell_size` | number | - | Deprecated: sets both `cell_width` and `cell_height` in pixels. Use those instead; they win when both are set |
+| `cell_width` | string/number | auto (100%) | Width of each cell (e.g., `100`, `"100px"`, `"25%"`, blank for auto). A fixed width is the most a column takes; columns shrink when the card is narrower |
 | `columns` | number | `3` | Number of columns in the grid |
 | `decimals` | number | none | Number of decimal places for numeric sensors (0-10, e.g., `2` shows "72.50"). When set, a numeric cell without `text` or `text_template` shows its value instead of the entity name |
 | `dim_off_text` | number | none | Opacity percentage (0-100) for text when entity is "off" (e.g., `50` for 50% opacity) |
@@ -72,16 +73,15 @@ entities:
 | `rows` | number | `2` | Number of rows in the grid |
 | `show_icons` | boolean | `false` | Enable/disable icons globally |
 | `unavailable_text` | string | `INOP` | Text shown under the name for unavailable, unknown or missing entities |
-| `cell_size` | number | - | Deprecated: sets both `cell_width` and `cell_height` in pixels. Use those instead; they win when both are set |
 
 
 ### Global Colors
 
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
-| `on` | string | `green` | Color when entity is "on" |
-| `off` | string | `gray` | Color when entity is "off" |
 | `blank` | string | `#333333` | Background color for blank cells |
+| `off` | string | `gray` | Color when entity is "off" |
+| `on` | string | `green` | Color when entity is "on" |
 | `states` | object | - | Map specific states to colors |
 | `text` | string | black or white | Text color. Unset, each cell uses black or white, whichever contrasts more with its fill |
 | `thresholds` | list | - | Threshold configuration for numeric values |
@@ -99,9 +99,9 @@ entities:
 | `dim_off_text` | number | - | Per-entity override for dim_off_text (0-100) |
 | `icon` | object | - | Custom icon configuration (on/off states) |
 | `show_icon` | boolean | - | Override global `show_icons` setting for this entity |
+| `text` | string | entity name | Custom static text to display (works without entity for text-only cells) |
 | `text_align` | string | `center` | Text alignment: `left`, `center`, or `right` |
 | `text_template` | string | - | Template for dynamic text with Jinja2-style filter support (see [Text Templates](#text-templates)) |
-| `text` | string | entity name | Custom static text to display (works without entity for text-only cells) |
 
 ### Header Row Configuration
 
@@ -216,29 +216,29 @@ The `text_template` field supports Jinja2-style filter pipelines using `{{ varia
 
 | Variable | Description |
 |----------|-------------|
-| `state` | Entity state value (respects `decimals` config) |
-| `name` | Entity friendly name |
-| `unit` | Unit of measurement (shorthand for `attributes.unit_of_measurement`) |
-| `state_with_unit` | State value and unit combined, e.g. `105 °F` |
+| `attributes.<attr>` | Any entity attribute, e.g. `attributes.unit_of_measurement` |
 | `entity_id` | Entity ID, e.g. `sensor.temperature` |
 | `last_changed` | Relative time since state last changed, e.g. `5 minutes ago` |
 | `last_updated` | Relative time since entity last updated, e.g. `2 hours ago` |
-| `attributes.<attr>` | Any entity attribute, e.g. `attributes.unit_of_measurement` |
+| `name` | Entity friendly name |
+| `state` | Entity state value (respects `decimals` config) |
+| `state_with_unit` | State value and unit combined, e.g. `105 °F` |
 | `states('entity_id')` | State of any other entity, e.g. `states('sensor.wind_dir')` |
+| `unit` | Unit of measurement (shorthand for `attributes.unit_of_measurement`) |
 
 ### Filters
 
 | Filter | Example | Result |
 |--------|---------|--------|
-| `upper` | `{{ state \| upper }}` | `CHARGING` |
-| `lower` | `{{ state \| lower }}` | `charging` |
-| `title` | `{{ state \| title }}` | `Charging` |
-| `round(n)` | `{{ state \| round(1) }}` | `23.5` |
-| `int` | `{{ state \| int }}` | `23` |
-| `float` | `{{ state \| float }}` | `23.456` |
-| `replace('a','b')` | `{{ state \| replace('_',' ') }}` | `not home` |
-| `truncate(n)` | `{{ state \| truncate(6) }}` | `chargi...` |
 | `default('val')` | `{{ state \| default('N/A') }}` | fallback if empty |
+| `float` | `{{ state \| float }}` | `23.456` |
+| `int` | `{{ state \| int }}` | `23` |
+| `lower` | `{{ state \| lower }}` | `charging` |
+| `replace('a','b')` | `{{ state \| replace('_',' ') }}` | `not home` |
+| `round(n)` | `{{ state \| round(1) }}` | `23.5` |
+| `title` | `{{ state \| title }}` | `Charging` |
+| `truncate(n)` | `{{ state \| truncate(6) }}` | `chargi...` |
+| `upper` | `{{ state \| upper }}` | `CHARGING` |
 
 The examples use the states `charging`, `23.456` and `not_home`. `int` and `float` accept a fallback for non-numeric values, e.g. `int(0)` (default `0`).
 
@@ -280,7 +280,7 @@ text_template: "{{state|round(0)}} mph @ {{states('sensor.tempest_wind_direction
 4. **Text Templates**: Use `{{ state }}` for entity state and `{{ name }}` for entity name. Supports Jinja2-style filters (see [Text Templates](#text-templates))
 5. **Icons**: Enable globally with `show_icons: true`, then customize placement, size, and per-entity icons
 6. **Click Behavior**: By default, lights/switches toggle and sensors show more-info
-7. **Responsive Width**: Leave `cell_width` blank or use percentages (e.g., `25%`) for responsive layouts. Use pixels (e.g., `100` or `"100px"`) for fixed widths
+7. **Responsive Width**: Leave `cell_width` blank or use percentages (e.g., `25%`) for responsive layouts. Use pixels (e.g., `100` or `"100px"`) for fixed widths; they shrink to fit when the card is narrower than the columns need
 8. **Cell Height**: Use pixel values for `cell_height` (e.g., `100` or `"100px"`). The card automatically calculates its total height to prevent overlapping with cards below
 9. **Sections View**: The card reports the height its rows and cell height need. If content is still clipped (for example long text that wraps), add `grid_options: rows: auto`:
    ```yaml
