@@ -2195,4 +2195,3 @@ var editor = /*#__PURE__*/Object.freeze({
 });
 
 export { IndicatorGridCard };
-//# sourceMappingURL=indicator-grid-card.js.map

@@ -6,7 +6,7 @@
   "main": "dist/indicator-grid-card.js",
   "scripts": {
     "prebuild": "node scripts/audit-gate.js",
-    "build": "rollup -c && cp dist/indicator-grid-card.js indicator-grid-card.js",
+    "build": "rollup -c && sed '/^\\/\\/# sourceMappingURL=/d' dist/indicator-grid-card.js > indicator-grid-card.js",
     "watch": "rollup -c --watch",
     "lint": "eslint src",
     "test": "rollup -c && scripts/run-capped.sh node --test --test-timeout=10000 --test-concurrency=1 src/*.test.ts",
