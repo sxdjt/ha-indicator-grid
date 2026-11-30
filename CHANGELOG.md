@@ -7,6 +7,8 @@ and this project uses [CalVer](https://calver.org/) (`YYYY.M.D`) versioning (Sem
 
 ## [Unreleased]
 
+## [2026.11.30] - 2026-11-30
+
 ### Fixed
 
 - In a sections view, the Layout tab let you give the card fewer rows than its grid needs, and the grid then drew over the card below (a 6-row grid of 40px cells at 3 rows covered the next card by 63px). The rows the grid needs, which the card already works out from `rows`, `cell_height` and `cell_gap`, are now also its minimum: the Layout tab no longer offers fewer, and Home Assistant raises a saved smaller `grid_options.rows` to it. More rows still leave space below the grid.
