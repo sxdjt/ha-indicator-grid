@@ -281,7 +281,7 @@ text_template: "{{state|round(0)}} mph @ {{states('sensor.tempest_wind_direction
 5. **Icons**: Enable globally with `show_icons: true`, then customize placement, size, and per-entity icons
 6. **Click Behavior**: By default, lights/switches toggle and sensors show more-info
 7. **Responsive Width**: Leave `cell_width` blank or use percentages (e.g., `25%`) for responsive layouts. Use pixels (e.g., `100` or `"100px"`) for fixed widths; they shrink to fit when the card is narrower than the columns need
-8. **Cell Height**: Use pixel values for `cell_height` (e.g., `100` or `"100px"`). The card automatically calculates its total height to prevent overlapping with cards below
+8. **Cell Height**: Use pixel values for `cell_height` (e.g., `100` or `"100px"`). The card automatically calculates its total height to prevent overlapping with cards below. In a sections view that height is also the least the card's Layout tab offers: you can give the card more rows (space is left below the grid), not fewer
 9. **Sections View**: The card reports the height its rows and cell height need. If content is still clipped (for example long text that wraps), add `grid_options: rows: auto`:
    ```yaml
    grid_options:

@@ -417,10 +417,24 @@ let IndicatorGridCard = class IndicatorGridCard extends i {
         const cardHeight = (rows * cellHeight) + ((rows - 1) * cellGap);
         // Solve N*56 + (N-1)*8 >= cardHeight for N, rounding up so we never clip.
         const gridRows = Math.ceil((cardHeight + SECTION_ROW_GAP) / (SECTION_ROW_HEIGHT + SECTION_ROW_GAP));
+        // A cell_height or cell_gap that is not in pixels (e.g. "auto") cannot be counted in
+        // section rows; it gave rows: NaN. Take the height of the content instead
+        if (!Number.isFinite(gridRows) || gridRows < 1) {
+            return {
+                rows: 'auto',
+                columns: 12,
+                min_columns: 3,
+            };
+        }
+        // The grid's height is fixed by rows, cell_height and cell_gap, so gridRows is exact, not
+        // an estimate. It is also the minimum: with min_rows: 1 the Layout tab offered fewer
+        // rows, and the grid (ha-card is overflow: visible, so focus rings on edge cells are not
+        // cut off) drew over the card below, 71px at 3 rows for a 6 x 40px grid (guide D7 rows
+        // sweep, 2026-11-30). More rows than this leave space below the grid
         return {
             rows: gridRows,
             columns: 12,
-            min_rows: 1,
+            min_rows: gridRows,
             min_columns: 3,
         };
     }

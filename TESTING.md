@@ -16,7 +16,7 @@ Home Assistant's own elements (`ha-selector`, `ha-form`, `ha-button`, ...) are n
 npm run coverage
 ```
 
-Every function and branch of `src/indicator-grid-card.ts` (62 functions, 348 branches) and `src/editor.ts` (101, 244) is covered, reported through the bundle's source maps. Line percentages under-report (imports, CSS, decorators map as uncovered).
+Every function and branch of `src/indicator-grid-card.ts` (62 functions, 343 branches) and `src/editor.ts` (102, 248) is covered, reported through the bundle's source maps. Line percentages under-report (imports, CSS, decorators map as uncovered).
 
 `src/thresholds.ts` is loaded twice: as source by `thresholds.test.ts` and inside the bundle by the other files. Each copy is fully covered (check with `node --test --experimental-test-coverage src/thresholds.test.ts`, and with `src/card-coverage.test.ts` for the bundled copy), but the merged report pairs the two copies' functions imperfectly and shows phantom gaps for that file.
 

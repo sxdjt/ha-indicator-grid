@@ -191,8 +191,24 @@ describe('getGridOptions (sections view, 56px rows + 8px gaps, 12 cols)', () => 
   test('always reports 12 columns and the documented minimums', () => {
     const opts = makeCard({ rows: 2 }).getGridOptions();
     assert.equal(opts.columns, 12);
-    assert.equal(opts.min_rows, 1);
     assert.equal(opts.min_columns, 3);
+  });
+  // Guide D7 rows sweep (2026-11-30): min_rows was 1, so the Layout tab offered fewer rows
+  // than the grid's fixed height needs, and a 6 x 40px grid at 3 rows drew 71px over the
+  // card below. HA raises a saved smaller grid_options.rows to min_rows (checked on ha-test)
+  test('the minimum is the rows the grid needs, so the Layout tab cannot cut it short', () => {
+    for (const config of [{ rows: 2 }, { rows: 6, cell_height: '40px', cell_gap: '3' }, { rows: 1, cell_height: 20 }]) {
+      const opts = makeCard(config).getGridOptions();
+      assert.equal(opts.min_rows, opts.rows, JSON.stringify(config));
+    }
+    assert.equal(makeCard({ rows: 6, cell_height: '40px', cell_gap: '3' }).getGridOptions().min_rows, 5);
+  });
+  test('a cell height that is not in pixels takes the height of the content', () => {
+    // parseFloat('auto') is NaN: the row count used to be NaN too
+    assert.deepEqual({ ...makeCard({ rows: 2, cell_height: 'auto' }).getGridOptions() },
+      { rows: 'auto', columns: 12, min_columns: 3 });
+    assert.deepEqual({ ...makeCard({ rows: 2, cell_gap: 'normal' }).getGridOptions() },
+      { rows: 'auto', columns: 12, min_columns: 3 });
   });
 });
 
